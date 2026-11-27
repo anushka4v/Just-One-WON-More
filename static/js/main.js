@@ -665,7 +665,6 @@ window.resetDeviceGameScore = function resetDeviceGameScore(gameSlug) {
         const stats = cabinet.querySelectorAll(".snake-scoreboard .rps-stat-value");
         const directions = { UP: [-1, 0], DOWN: [1, 0], LEFT: [0, -1], RIGHT: [0, 1] };
         const opposites = { UP: "DOWN", DOWN: "UP", LEFT: "RIGHT", RIGHT: "LEFT" };
-        let loop = null;
 
         function spawnFood() {
             const empty = [];
@@ -708,8 +707,10 @@ window.resetDeviceGameScore = function resetDeviceGameScore(gameSlug) {
             persistCabinetState(slug, state);
         }
 
-        function move() {
+        function move(direction) {
             if (state.status !== "playing") return;
+            if (!directions[direction] || (state.snake.length > 1 && direction === opposites[state.direction])) return;
+            state.direction = direction;
             const [dr, dc] = directions[state.direction];
             const head = [state.snake[0][0] + dr, state.snake[0][1] + dc];
             const eating = state.food && head[0] === state.food[0] && head[1] === state.food[1];
@@ -726,7 +727,6 @@ window.resetDeviceGameScore = function resetDeviceGameScore(gameSlug) {
             }
             if (state.score > state.best_score) state.best_score = state.score;
             if (state.status !== "playing") {
-                window.clearInterval(loop);
                 window.saveDeviceGameScore(slug, state.best_score);
             }
             render();
@@ -737,17 +737,12 @@ window.resetDeviceGameScore = function resetDeviceGameScore(gameSlug) {
             if (resetScore) state.best_score = 0;
             state.food = spawnFood();
             render();
-            window.clearInterval(loop);
-            loop = window.setInterval(move, 220);
         }
 
         controlForm.addEventListener("submit", (event) => {
             event.preventDefault();
             const direction = event.submitter && event.submitter.value;
-            if (state.status === "playing" && directions[direction] && !(state.snake.length > 1 && direction === opposites[state.direction])) {
-                state.direction = direction;
-                render();
-            }
+            move(direction);
         });
         cabinet.querySelectorAll(".snake-actions form").forEach((form) => form.addEventListener("submit", (event) => {
             event.preventDefault();
@@ -763,8 +758,7 @@ window.resetDeviceGameScore = function resetDeviceGameScore(gameSlug) {
             const direction = keys[event.key.length === 1 ? event.key.toLowerCase() : event.key];
             if (direction && state.status === "playing" && !(state.snake.length > 1 && direction === opposites[state.direction])) {
                 event.preventDefault();
-                state.direction = direction;
-                render();
+                move(direction);
             }
         });
         cabinet.querySelectorAll(".snake-actions button").forEach((button) => button.addEventListener("click", (event) => {
@@ -773,10 +767,7 @@ window.resetDeviceGameScore = function resetDeviceGameScore(gameSlug) {
         }));
 
         if (!Array.isArray(state.snake) || state.snake.length === 0) startGame(false);
-        else {
-            render();
-            if (state.status === "playing") loop = window.setInterval(move, 220);
-        }
+        else render();
     }
 
 document.addEventListener("DOMContentLoaded", () => {
