@@ -1,0 +1,132 @@
+{% extends "base.html" %}
+
+{% block title %}Number Guessing — JUST ONE MORE{% endblock %}
+
+{% block content %}
+<section class="guess-section">
+    <div class="container">
+        <div class="guess-cabinet">
+            <div class="rps-topbar">
+                <div>
+                    <span class="section-eyebrow">LOGIC &bull; 7 ATTEMPTS</span>
+                    <h1 class="rps-title">Number Guessing</h1>
+                </div>
+                <a href="{{ url_for('index') }}" class="btn btn-secondary rps-back-btn">
+                    &larr; Back to Arcade
+                </a>
+            </div>
+
+            <div class="guess-scoreboard" aria-label="Scoreboard">
+                <div class="rps-stat">
+                    <span class="rps-stat-label">Attempts Left</span>
+                    <strong class="rps-stat-value">{{ state.attempts_left }} / 7</strong>
+                </div>
+                <div class="rps-stat">
+                    <span class="rps-stat-label">Rounds Won</span>
+                    <strong class="rps-stat-value">{{ state.wins }}</strong>
+                </div>
+                <div class="rps-stat is-best">
+                    <span class="rps-stat-label">Best Score</span>
+                    <strong class="rps-stat-value">{{ state.best_score }}</strong>
+                </div>
+            </div>
+
+            {% if state.status == "win" %}
+            <div class="rps-result-banner is-win" aria-live="polite">
+                <p class="guess-single-line">
+                    JUST WON MORE! You guessed {{ state.secret }} (+{{ state.last_score }} pts)!
+                </p>
+            </div>
+            {% elif state.status == "lose" %}
+            <div class="rps-result-banner is-lose" aria-live="polite">
+                <p class="guess-single-line">The House Wins! The secret number was {{ state.secret }}.</p>
+            </div>
+            {% elif state.error %}
+            <div class="rps-result-banner is-lose" role="alert">
+                <p class="guess-single-line">{{ state.error }}</p>
+            </div>
+            {% else %}
+            <div class="rps-result-banner is-tie" aria-live="polite">
+                <p class="guess-single-line">{{ state.hint }}</p>
+            </div>
+            {% endif %}
+
+            <form method="POST" class="guess-form">
+                <input
+                    type="number"
+                    name="guess"
+                    min="1"
+                    max="100"
+                    required
+                    autofocus
+                    placeholder="1 - 100"
+                    aria-label="Your guess"
+                    class="guess-input"
+                    {% if state.status == "win" or state.status == "lose" %}disabled{% endif %}
+                >
+                <button
+                    type="submit"
+                    class="btn guess-submit"
+                    {% if state.status == "win" or state.status == "lose" %}disabled{% endif %}
+                >
+                    Guess
+                </button>
+                {% if state.status == "win" or state.status == "lose" %}
+                <div class="guess-secret is-revealed" aria-label="The House's secret number">
+                    <span class="guess-secret-label">SECRET</span>
+                    <strong class="guess-secret-value">{{ state.secret }}</strong>
+                </div>
+                {% else %}
+                <div class="guess-secret" aria-label="Secret number covered">
+                    <span class="guess-secret-label">SECRET</span>
+                    <strong class="guess-secret-value">?</strong>
+                </div>
+                {% endif %}
+            </form>
+
+            <div class="guess-legend" aria-label="Temperature color legend">
+                <span class="legend-item"><span class="legend-swatch legend-too_low"></span>Too Low</span>
+                <span class="legend-item"><span class="legend-swatch legend-low"></span>Low</span>
+                <span class="legend-item"><span class="legend-swatch legend-high"></span>High</span>
+                <span class="legend-item"><span class="legend-swatch legend-too_high"></span>Too High</span>
+            </div>
+
+            <div class="guess-grid" role="grid" aria-label="Previous guesses">
+                {% for item in state.guesses %}
+                {% if item.zone == "exact" %}
+                <span class="guess-pill zone-exact">{{ item.num }} &check;</span>
+                {% elif item.zone == "low" or item.zone == "too_low" %}
+                <span class="guess-pill zone-{{ item.zone }}">{{ item.num }} &uarr;</span>
+                {% else %}
+                <span class="guess-pill zone-{{ item.zone }}">{{ item.num }} &darr;</span>
+                {% endif %}
+                {% endfor %}
+                {% if not state.guesses %}
+                <span class="guess-label guess-empty">Your guesses will appear here</span>
+                {% endif %}
+            </div>
+
+            <div class="guess-actions">
+                <form method="POST">
+                    <button type="submit" name="action" value="new_round" class="btn btn-primary">
+                        New Round
+                    </button>
+                </form>
+                <form method="POST">
+                    <button type="submit" name="action" value="reset_all" class="btn btn-reset">
+                        Reset Score
+                    </button>
+                </form>
+            </div>
+        </div>
+    </div>
+</section>
+{% endblock %}
+
+{% block scripts %}
+<script>
+    if ({{ state.best_score }} > 0) {
+        window.saveDeviceGameScore('number-guessing', {{ state.best_score }});
+    }
+</script>
+{% endblock %}

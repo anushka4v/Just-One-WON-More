@@ -1,0 +1,52 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{% block title %}JUST ONE MORE — JUST WON MORE!{% endblock %}</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+</head>
+<body>
+    <div class="arcade-bg-pattern" aria-hidden="true"></div>
+
+    <header class="arcade-header">
+        <div class="container header-inner">
+            <a href="{{ url_for('index') }}" class="brand-lockup" aria-label="Just One More — JUST WON MORE! Home">
+                <span class="brand-logo-wrap">
+                    <img
+                        src="{{ url_for('static', filename='images/logo.png') }}"
+                        alt="Just one won More"
+                        class="brand-logo"
+                    >
+                </span>
+            </a>
+
+            <nav class="arcade-nav" aria-label="Main navigation">
+                <a href="{{ url_for('index') }}#games" class="nav-link">The House</a>
+                <a href="{{ url_for('index') }}#my-scores" class="nav-link">Leaderboard</a>
+            </nav>
+        </div>
+    </header>
+
+    <main class="main-content">
+        {% block content %}{% endblock %}
+    </main>
+
+    <footer class="arcade-footer">
+        <div class="container footer-inner">
+            <p class="footer-brand">JUST ONE MORE &bull; <span>JUST WON MORE!</span></p>
+        </div>
+    </footer>
+
+    <script src="{{ url_for('static', filename='js/main.js') }}"></script>
+    <script>
+        if (!window.location.hash) {
+            window.scrollTo({ top: 0, behavior: "instant" });
+        }
+    </script>
+    {% block scripts %}{% endblock %}
+</body>
+</html>

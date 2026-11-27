@@ -1,0 +1,3 @@
+Snake Game|ACE_99|120
+Memory Match|PIXEL_PRO|95
+Number Guessing|NEON_KID|80

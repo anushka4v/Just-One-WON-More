@@ -1,0 +1,129 @@
+{% extends "base.html" %}
+
+{% block title %}Snake — JUST ONE MORE{% endblock %}
+
+{% block content %}
+<section class="snake-section">
+    <div class="container">
+        <div class="snake-cabinet">
+            <div class="rps-topbar">
+                <div>
+                    <span class="section-eyebrow">ARCADE &bull; HOUSE PAR 50 PTS</span>
+                    <h1 class="rps-title">Snake</h1>
+                </div>
+                <a href="{{ url_for('index') }}" class="btn btn-secondary rps-back-btn">
+                    &larr; Back to Arcade
+                </a>
+            </div>
+
+            <div class="snake-scoreboard" aria-label="Scoreboard">
+                <div class="rps-stat">
+                    <span class="rps-stat-label">Score</span>
+                    <strong class="rps-stat-value">{{ state.score }}</strong>
+                </div>
+                <div class="rps-stat">
+                    <span class="rps-stat-label">Length</span>
+                    <strong class="rps-stat-value">{{ state.snake|length }}</strong>
+                </div>
+                <div class="rps-stat is-best">
+                    <span class="rps-stat-label">Best Score</span>
+                    <strong class="rps-stat-value">{{ state.best_score }}</strong>
+                </div>
+            </div>
+
+            {% if state.status == "win" %}
+            <div class="rps-result-banner is-win" aria-live="polite">
+                <p class="snake-single-line">
+                    JUST WON MORE! You cleared the entire board ({{ state.score }} pts)!
+                </p>
+            </div>
+            {% elif state.status == "game_over" and state.score >= 50 %}
+            <div class="rps-result-banner is-win" aria-live="polite">
+                <p class="snake-single-line">
+                    You crashed! You scored {{ state.score }} pts and beat The House!
+                </p>
+            </div>
+            {% elif state.status == "game_over" %}
+            <div class="rps-result-banner is-lose" aria-live="polite">
+                <p class="snake-single-line">
+                    You crashed! You scored {{ state.score }} pts (House Par: 50).
+                </p>
+            </div>
+            {% else %}
+            <div class="rps-result-banner is-tie" aria-live="polite">
+                <p class="snake-single-line">
+                    Use Arrow Keys or Buttons to eat apples (+10 pts each)!
+                </p>
+            </div>
+            {% endif %}
+
+            <div class="snake-board" role="grid" aria-label="Snake board, 10 by 10">
+                {% for r in range(grid_size) %}
+                {% for c in range(grid_size) %}
+                {% if [r, c] == state.snake[0] %}
+                <span class="snake-cell is-head" role="gridcell" aria-label="Snake head"></span>
+                {% elif [r, c] in state.snake %}
+                <span class="snake-cell is-body" role="gridcell" aria-label="Snake body"></span>
+                {% elif [r, c] == state.food %}
+                <span class="snake-cell is-food" role="gridcell" aria-label="Apple">&#127822;</span>
+                {% else %}
+                <span class="snake-cell" role="gridcell" aria-label="Empty"></span>
+                {% endif %}
+                {% endfor %}
+                {% endfor %}
+            </div>
+
+            <form id="snakeControlForm" method="POST" class="snake-dpad">
+                <button
+                    type="submit" name="dir" value="UP" class="snake-dir snake-dir-up"
+                    aria-label="Move up"
+                    {% if state.status != "playing" or state.direction == "DOWN" %}disabled{% endif %}
+                >&#9650;</button>
+                <button
+                    type="submit" name="dir" value="LEFT" class="snake-dir snake-dir-left"
+                    aria-label="Move left"
+                    {% if state.status != "playing" or state.direction == "RIGHT" %}disabled{% endif %}
+                >&#9664;</button>
+                <button
+                    type="submit" name="dir" value="DOWN" class="snake-dir snake-dir-down"
+                    aria-label="Move down"
+                    {% if state.status != "playing" or state.direction == "UP" %}disabled{% endif %}
+                >&#9660;</button>
+                <button
+                    type="submit" name="dir" value="RIGHT" class="snake-dir snake-dir-right"
+                    aria-label="Move right"
+                    {% if state.status != "playing" or state.direction == "LEFT" %}disabled{% endif %}
+                >&#9654;</button>
+            </form>
+
+            <div class="snake-actions">
+                <form method="POST">
+                    <button type="submit" name="action" value="new_game" class="btn btn-primary">
+                        New Game
+                    </button>
+                </form>
+                <form method="POST">
+                    <button type="submit" name="action" value="reset_all" class="btn btn-reset">
+                        Reset Score
+                    </button>
+                </form>
+            </div>
+        </div>
+    </div>
+</section>
+{% endblock %}
+
+{% block scripts %}
+<script>
+{% if state.status == "playing" %}
+document.addEventListener("keydown", function (e) {
+    var keys = { ArrowUp: "UP", ArrowDown: "DOWN", ArrowLeft: "LEFT", ArrowRight: "RIGHT", w: "UP", s: "DOWN", a: "LEFT", d: "RIGHT" };
+    var dir = keys[e.key.length === 1 ? e.key.toLowerCase() : e.key];
+    if (dir) { e.preventDefault(); document.querySelector('#snakeControlForm button[value="' + dir + '"]').click(); }
+});
+{% endif %}
+{% if state.best_score > 0 %}
+window.saveDeviceGameScore('snake', {{ state.best_score }});
+{% endif %}
+</script>
+{% endblock %}

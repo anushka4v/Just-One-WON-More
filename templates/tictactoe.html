@@ -1,0 +1,184 @@
+{% extends "base.html" %}
+
+{% block title %}Tic Tac Toe — JUST ONE MORE{% endblock %}
+
+{% block content %}
+{% set house_mark = "O" if state.player_mark == "X" else "X" %}
+<section class="ttt-section">
+    <div class="container">
+        <div class="ttt-cabinet">
+            <div class="rps-topbar">
+                <div>
+                    <span class="section-eyebrow">STRATEGY &bull; HOUSE DUEL</span>
+                    <h1 class="rps-title">Tic Tac Toe</h1>
+                    <p class="ttt-active-mode">
+                        Playing as <strong>{{ state.player_mark }}</strong> &bull;
+                        House Difficulty: <strong>{{ state.difficulty | title }}</strong>
+                    </p>
+                </div>
+                <a href="{{ url_for('index') }}" class="btn btn-secondary rps-back-btn">
+                    &larr; Back to Arcade
+                </a>
+            </div>
+
+            <div class="ttt-scoreboard" aria-label="Scoreboard">
+                <div class="rps-stat is-player">
+                    <span class="rps-stat-label">Your Wins ({{ state.player_mark }})</span>
+                    <strong class="rps-stat-value">{{ state.wins }}</strong>
+                </div>
+                <div class="rps-stat is-best">
+                    <span class="rps-stat-label">The House ({{ house_mark }})</span>
+                    <strong class="rps-stat-value">{{ state.losses }}</strong>
+                </div>
+                <div class="rps-stat">
+                    <span class="rps-stat-label">Ties</span>
+                    <strong class="rps-stat-value">{{ state.ties }}</strong>
+                </div>
+            </div>
+
+            {% if error_message %}
+            <div class="rps-result-banner is-lose" id="ttt-status-banner" role="alert">
+                <p class="rps-outcome-heading">{{ error_message }}</p>
+            </div>
+            {% elif state.winner == state.player_mark %}
+            <div class="rps-result-banner is-win" id="ttt-status-banner" aria-live="polite">
+                <p class="rps-win-flash ttt-win-flash">JUST WON MORE! You beat The House!</p>
+            </div>
+            {% elif state.winner == "tie" %}
+            <div class="rps-result-banner is-tie" id="ttt-status-banner" aria-live="polite">
+                <p class="rps-outcome-heading">It&rsquo;s a Draw!</p>
+            </div>
+            {% elif state.winner is not none %}
+            <div class="rps-result-banner is-lose" id="ttt-status-banner" aria-live="polite">
+                <p class="rps-outcome-heading">The House Wins This Round!</p>
+            </div>
+            {% else %}
+            <div class="rps-result-banner is-idle" id="ttt-status-banner" aria-live="polite">
+                <p class="rps-outcome-heading">
+                    Your Turn ({{ state.player_mark }}) &mdash; Challenge The House! ({{ state.difficulty | title }})
+                </p>
+            </div>
+            {% endif %}
+
+            <div class="ttt-controls-row">
+                <form method="POST" class="ttt-difficulty-bar" aria-label="Play as selector">
+                    <input type="hidden" name="action" value="set_mark">
+                    <span class="ttt-difficulty-label">Play As:</span>
+                    <div class="ttt-difficulty-buttons">
+                        <button
+                            type="submit"
+                            name="mark"
+                            value="X"
+                            class="btn ttt-diff-btn {% if state.player_mark == 'X' %}is-active{% endif %}"
+                        >
+                            Play as X (1st)
+                        </button>
+                        <button
+                            type="submit"
+                            name="mark"
+                            value="O"
+                            class="btn ttt-diff-btn {% if state.player_mark == 'O' %}is-active{% endif %}"
+                        >
+                            Play as O (2nd)
+                        </button>
+                    </div>
+                </form>
+
+                <form method="POST" class="ttt-difficulty-bar" aria-label="Difficulty selector">
+                    <input type="hidden" name="action" value="set_difficulty">
+                    <span class="ttt-difficulty-label">Difficulty:</span>
+                    <div class="ttt-difficulty-buttons">
+                        {% for level in ("easy", "medium", "hard") %}
+                        <button
+                            type="submit"
+                            name="difficulty"
+                            value="{{ level }}"
+                            class="btn ttt-diff-btn {% if state.difficulty == level %}is-active{% endif %}"
+                        >
+                            {{ level | title }}
+                        </button>
+                        {% endfor %}
+                    </div>
+                </form>
+            </div>
+
+            <form method="POST" class="ttt-form">
+                <div
+                    class="ttt-board"
+                    role="grid"
+                    aria-label="Tic Tac Toe 3 by 3 board"
+                    data-house-cell="{{ state.last_house_cell if state.last_house_cell is not none else '' }}"
+                >
+                    {% for i in range(9) %}
+                    {% set mark = state.board[i] %}
+                    {% set is_house_latest = state.last_house_cell is not none and i == state.last_house_cell %}
+                    {% set is_winning_cell = state.win_line is not none and i in state.win_line %}
+                    <button
+                        type="submit"
+                        name="cell"
+                        value="{{ i }}"
+                        class="ttt-cell {% if not is_house_latest %}{% if mark == 'X' %}is-x{% elif mark == 'O' %}is-o{% endif %}{% endif %} {% if is_winning_cell %}winning-cell{% endif %}"
+                        aria-label="Square {{ i + 1 }}{% if mark %}: {{ mark }}{% endif %}"
+                        {% if mark != "" or state.winner is not none %}disabled{% endif %}
+                    >
+                        {% if is_house_latest and mark != "" %}
+                        <span class="house-move-tile {% if mark == 'X' %}is-x{% elif mark == 'O' %}is-o{% endif %}">
+                            {{ mark }}
+                        </span>
+                        {% else %}
+                        {{ mark }}
+                        {% endif %}
+                    </button>
+                    {% endfor %}
+                </div>
+
+                <div class="ttt-actions">
+                    <button type="submit" name="action" value="new_round" class="btn btn-primary">
+                        Next Round
+                    </button>
+                    <button type="submit" name="action" value="reset_all" class="btn btn-reset">
+                        Reset Score
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+</section>
+{% endblock %}
+
+{% block scripts %}
+<script>
+    if ({{ state.wins }} > 0) {
+        window.saveDeviceGameScore('tic-tac-toe', {{ state.wins }});
+    }
+
+    (() => {
+        const boardEl = document.querySelector(".ttt-board");
+        const bannerEl = document.getElementById("ttt-status-banner");
+        const houseCell = boardEl ? boardEl.dataset.houseCell : "";
+        if (!boardEl || !bannerEl || houseCell === "") return;
+
+        const finalBannerClass = bannerEl.className;
+        const finalBannerHTML = bannerEl.innerHTML;
+
+        const openCells = [];
+        boardEl.querySelectorAll(".ttt-cell").forEach((cell) => {
+            if (!cell.disabled) {
+                cell.disabled = true;
+                openCells.push(cell);
+            }
+        });
+
+        bannerEl.className = "rps-result-banner is-thinking";
+        bannerEl.innerHTML = '<p class="rps-outcome-heading">The House is making its move</p>';
+
+        window.setTimeout(() => {
+            bannerEl.className = finalBannerClass;
+            bannerEl.innerHTML = finalBannerHTML;
+            openCells.forEach((cell) => {
+                cell.disabled = false;
+            });
+        }, 450);
+    })();
+</script>
+{% endblock %}

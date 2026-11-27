@@ -1,0 +1,149 @@
+{% extends "base.html" %}
+
+{% block title %}Memory Match — JUST ONE MORE{% endblock %}
+
+{% block content %}
+<section class="memory-section">
+    <div class="container">
+        <div class="memory-cabinet">
+            <div class="rps-topbar">
+                <div>
+                    <span class="section-eyebrow">MEMORY &bull; HOUSE PAR 70 PTS</span>
+                    <h1 class="rps-title">Memory Match</h1>
+                </div>
+                <a href="{{ url_for('index') }}" class="btn btn-secondary rps-back-btn">
+                    &larr; Back to Arcade
+                </a>
+            </div>
+
+            <div class="ttt-scoreboard" aria-label="Scoreboard">
+                <div class="rps-stat is-player">
+                    <span class="rps-stat-label">Pairs Found</span>
+                    <strong class="rps-stat-value">{{ state.matched|length // 2 }} / 6</strong>
+                </div>
+                <div class="rps-stat">
+                    <span class="rps-stat-label">Moves</span>
+                    <strong class="rps-stat-value">{{ state.moves }}</strong>
+                </div>
+                <div class="rps-stat is-best">
+                    <span class="rps-stat-label">Best Score</span>
+                    <strong class="rps-stat-value">{{ state.best_score }}</strong>
+                </div>
+            </div>
+
+            {% if error_message %}
+            <div class="rps-result-banner is-lose" role="alert">
+                <p class="rps-outcome-heading">{{ error_message }}</p>
+            </div>
+            {% elif state.status == "win" and state.last_score >= 70 %}
+            <div class="rps-result-banner is-win" aria-live="polite">
+                <p class="rps-win-flash ttt-win-flash">
+                    JUST WON MORE! You beat The House with {{ state.last_score }} pts!
+                </p>
+            </div>
+            {% elif state.status == "win" %}
+            <div class="rps-result-banner is-tie" aria-live="polite">
+                <p class="rps-outcome-heading memory-single-line">
+                    Board Cleared! Score: {{ state.last_score }} pts (House Par: 70)
+                </p>
+            </div>
+            {% elif state.status == "match" %}
+            <div class="rps-result-banner is-win" aria-live="polite">
+                <p class="rps-outcome-heading memory-single-line">Nice Match! Keep going!</p>
+            </div>
+            {% elif state.status == "mismatch" %}
+            <div class="rps-result-banner is-lose" aria-live="polite">
+                <p class="rps-outcome-heading memory-single-line">
+                    Not a match &mdash; flipping back...
+                </p>
+            </div>
+            {% else %}
+            <div class="rps-result-banner is-idle" aria-live="polite">
+                <p class="rps-outcome-heading memory-single-line">
+                    Find all 6 pairs to beat The House&rsquo;s 70-pt par!
+                </p>
+            </div>
+            {% endif %}
+
+            <form id="memoryCardForm" method="POST" class="memory-form">
+                <div class="memory-grid" role="grid" aria-label="Memory Match 4 by 3 card grid">
+                    {% for card in state.cards %}
+                    {% set idx = loop.index0 %}
+                    {% if idx in state.matched %}
+                    <button
+                        type="submit"
+                        name="card"
+                        value="{{ idx }}"
+                        class="memory-card is-matched"
+                        aria-label="Matched card {{ idx + 1 }}: {{ card }}"
+                        disabled
+                    >
+                        {{ card }}
+                    </button>
+                    {% elif idx in state.flipped %}
+                    <button
+                        type="submit"
+                        name="card"
+                        value="{{ idx }}"
+                        class="memory-card is-flipped"
+                        aria-label="Flipped card {{ idx + 1 }}: {{ card }}"
+                        disabled
+                    >
+                        {{ card }}
+                    </button>
+                    {% else %}
+                    <button
+                        type="submit"
+                        name="card"
+                        value="{{ idx }}"
+                        class="memory-card is-hidden"
+                        aria-label="Face-down card {{ idx + 1 }}"
+                    >
+                        ?
+                    </button>
+                    {% endif %}
+                    {% endfor %}
+                </div>
+
+                <div class="ttt-actions">
+                    <button type="submit" name="action" value="new_game" class="btn btn-primary">
+                        New Game
+                    </button>
+                    <button type="submit" name="action" value="reset_all" class="btn btn-reset">
+                        Reset Score
+                    </button>
+                </div>
+            </form>
+
+            {% if state.status == "mismatch" %}
+            <form id="clearMismatchForm" method="POST" style="display: none;">
+                <input type="hidden" name="action" value="clear_mismatch">
+            </form>
+            {% endif %}
+        </div>
+    </div>
+</section>
+{% endblock %}
+
+{% block scripts %}
+<script>
+    if ({{ state.best_score }} > 0) {
+        window.saveDeviceGameScore('memory-match', {{ state.best_score }});
+    }
+</script>
+
+{% if state.status == "mismatch" %}
+<script>
+    var clearMismatchForm = document.getElementById("clearMismatchForm");
+    var memoryCardForm = document.getElementById("memoryCardForm");
+
+    var mismatchTimer = setTimeout(function () {
+        clearMismatchForm.submit();
+    }, 800);
+
+    memoryCardForm.addEventListener("submit", function () {
+        clearTimeout(mismatchTimer);
+    });
+</script>
+{% endif %}
+{% endblock %}

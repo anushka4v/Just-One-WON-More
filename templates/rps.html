@@ -1,0 +1,128 @@
+{% extends "base.html" %}
+
+{% block title %}Rock Paper Scissors — JUST ONE MORE{% endblock %}
+
+{% block content %}
+{% set choice_emojis = {"rock": "✊", "paper": "✋", "scissors": "✌️"} %}
+<section class="rps-section">
+    <div class="container">
+        <div class="rps-cabinet">
+            <div class="rps-topbar">
+                <div>
+                    <span class="section-eyebrow">REFLEX &bull; HOUSE DUEL</span>
+                    <h1 class="rps-title">Rock Paper Scissors</h1>
+                </div>
+                <a href="{{ url_for('index') }}" class="btn btn-secondary rps-back-btn">
+                    &larr; Back to Arcade
+                </a>
+            </div>
+
+            <div class="rps-scoreboard" aria-label="Scoreboard">
+                <div class="rps-stat">
+                    <span class="rps-stat-label">Wins</span>
+                    <strong class="rps-stat-value">{{ stats.wins }}</strong>
+                </div>
+                <div class="rps-stat">
+                    <span class="rps-stat-label">Losses</span>
+                    <strong class="rps-stat-value">{{ stats.losses }}</strong>
+                </div>
+                <div class="rps-stat">
+                    <span class="rps-stat-label">Ties</span>
+                    <strong class="rps-stat-value">{{ stats.ties }}</strong>
+                </div>
+                <div class="rps-stat">
+                    <span class="rps-stat-label">Streak</span>
+                    <strong class="rps-stat-value">{{ stats.streak }}</strong>
+                </div>
+                <div class="rps-stat is-best">
+                    <span class="rps-stat-label">Best Streak</span>
+                    <strong class="rps-stat-value">{{ stats.best_streak }}</strong>
+                </div>
+            </div>
+
+            <div class="rps-result-banner {% if state.outcome %}is-{{ state.outcome }}{% else %}is-idle{% endif %}" aria-live="polite">
+                {% if error_message %}
+                <p class="rps-outcome-heading" role="alert">{{ error_message }}</p>
+                {% elif state.outcome == "win" %}
+                <p class="rps-win-flash">JUST WON MORE!</p>
+                {% elif state.outcome == "lose" %}
+                <p class="rps-outcome-heading">The House Wins!</p>
+                {% elif state.outcome == "tie" %}
+                <p class="rps-outcome-heading">It&rsquo;s a Tie!</p>
+                {% else %}
+                <p class="rps-outcome-heading">Make your move below to challenge The House!</p>
+                {% endif %}
+
+                <div class="rps-matchup">
+                    <div class="rps-pick {% if state.player_choice %}is-revealed{% else %}is-covered{% endif %}">
+                        <span class="rps-pick-label">You</span>
+                        {% if state.player_choice %}
+                        <span class="rps-pick-emoji" aria-hidden="true">{{ choice_emojis[state.player_choice] }}</span>
+                        <span class="rps-pick-name">{{ state.player_choice|capitalize }}</span>
+                        {% else %}
+                        <span class="rps-pick-question" aria-hidden="true">?</span>
+                        {% endif %}
+                    </div>
+                    <span class="rps-vs" aria-hidden="true">VS</span>
+                    <div class="rps-pick {% if state.house_choice %}is-revealed{% else %}is-covered{% endif %}">
+                        <span class="rps-pick-label">The House</span>
+                        {% if state.house_choice %}
+                        <span class="rps-pick-emoji" aria-hidden="true">{{ choice_emojis[state.house_choice] }}</span>
+                        <span class="rps-pick-name">{{ state.house_choice|capitalize }}</span>
+                        {% else %}
+                        <span class="rps-pick-question" aria-hidden="true">?</span>
+                        {% endif %}
+                    </div>
+                </div>
+            </div>
+
+            {% if state.player_choice %}
+            <form id="clearRpsRoundForm" method="POST" class="rps-clear-form">
+                <input type="hidden" name="action" value="clear_round">
+            </form>
+            {% endif %}
+
+            <form method="POST" class="rps-form">
+                <div class="rps-choices">
+                    <button type="submit" name="choice" value="rock" class="btn rps-choice-btn">
+                        <span class="rps-choice-icon" aria-hidden="true">✊</span>
+                        <span>Rock</span>
+                    </button>
+                    <button type="submit" name="choice" value="paper" class="btn rps-choice-btn">
+                        <span class="rps-choice-icon" aria-hidden="true">✋</span>
+                        <span>Paper</span>
+                    </button>
+                    <button type="submit" name="choice" value="scissors" class="btn rps-choice-btn">
+                        <span class="rps-choice-icon" aria-hidden="true">✌</span>
+                        <span>Scissors</span>
+                    </button>
+                </div>
+
+                <div class="rps-reset-row">
+                    <button type="submit" name="action" value="reset" class="btn btn-reset">
+                        Reset Score
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+</section>
+{% endblock %}
+
+{% block scripts %}
+<script>
+    var clearForm = document.getElementById("clearRpsRoundForm");
+    var clearTimer = null;
+    if (clearForm) {
+        clearTimer = window.setTimeout(function () { clearForm.submit(); }, 1400);
+    }
+    document.querySelector(".rps-form").addEventListener("submit", function () {
+        window.clearTimeout(clearTimer);
+    });
+</script>
+<script>
+    if ({{ stats.best_streak }} > 0) {
+        window.saveDeviceGameScore('rock-paper-scissors', {{ stats.best_streak }});
+    }
+</script>
+{% endblock %}

@@ -1,0 +1,122 @@
+{% extends "base.html" %}
+
+{% block title %}JUST ONE MORE — JUST WON MORE! Retro Arcade{% endblock %}
+
+{% block content %}
+<section class="hero-section">
+    <div class="container hero-card">
+        <h1 class="hero-logo-heading">
+            <span class="sr-only">JUST ONE MORE</span>
+            <span class="hero-logo-wrap">
+                <img
+                    src="{{ url_for('static', filename='images/logo.png') }}"
+                    alt="Just one won More"
+                    class="hero-logo"
+                >
+            </span>
+        </h1>
+
+        <p class="hero-tagline">JUST ONE MORE, JUST WON MORE</p>
+        <p class="hero-subtitle">
+            The House always plays to win. Pick a game, beat the odds, and turn 'just one more' into 'just won more.'
+        </p>
+
+        <div class="hero-actions">
+            <a href="#games" class="btn btn-primary">Explore The House</a>
+            <a href="#my-scores" class="btn btn-secondary">Leaderboard</a>
+        </div>
+    </div>
+</section>
+
+<section id="games" class="games-section">
+    <div class="container">
+        <div class="section-heading">
+            <span class="section-eyebrow">CHALLENGE THE HOUSE</span>
+            <h2>Pick Your Challenge</h2>
+        </div>
+
+        <div class="games-grid">
+            {% for game in games %}
+            <article class="game-card accent-{{ game.accent }}" data-game-card>
+                <div class="game-card-main">
+                    <span class="game-tag">{{ game.tag }}</span>
+                    <h3 class="game-title">{{ game.title }}</h3>
+                    <p class="game-description">{{ game.description }}</p>
+                </div>
+                <div class="game-card-side">
+                    <span class="game-icon{% if game.slug == 'rock-paper-scissors' %} game-icon-swords{% endif %}" aria-hidden="true">{% if game.slug == 'rock-paper-scissors' %}⚔️{% else %}{{ game.icon }}{% endif %}</span>
+                    <a href="{{ url_for('game_placeholder', game_name=game.slug) }}" class="btn btn-play">
+                        Play Now
+                    </a>
+                </div>
+            </article>
+            {% endfor %}
+        </div>
+    </div>
+</section>
+
+<section id="my-scores" class="highscores-section">
+    <div class="container">
+        <div class="leaderboard-panel" id="device-scores-panel">
+            <div class="leaderboard-header">
+                <div>
+                    <span class="section-eyebrow">ARCADE RECORDS</span>
+                    <h2>Leaderboard</h2>
+                </div>
+                <div class="device-header-actions">
+                    <span class="total-points-pill">
+                        Total Points: <strong id="device-total-points">{{ initial_scoreboard.total_points }}</strong>
+                    </span>
+                    <button type="button" id="reset-device-scores" class="btn btn-reset">
+                        Reset Scores
+                    </button>
+                </div>
+            </div>
+
+            <div class="top-game-callout" id="top-game-callout" aria-live="polite">
+                <span class="top-crown" aria-hidden="true">👑</span>
+                <div class="top-game-copy" id="top-game-copy">
+                    <strong>No top score yet</strong> &mdash; play a cabinet to set your first personal best on this device!
+                </div>
+            </div>
+
+            <div class="table-wrapper">
+                <table class="scores-table">
+                    <thead>
+                        <tr>
+                            <th>Rank</th>
+                            <th>Game</th>
+                            <th>Status</th>
+                            <th class="text-right">Best Score</th>
+                        </tr>
+                    </thead>
+                    <tbody id="device-scores-body">
+                        {% for entry in initial_scoreboard.ranked_games %}
+                        <tr class="{% if entry.is_top %}top-rank{% endif %}">
+                            <td>
+                                <span class="rank-badge">#{{ entry.rank }}</span>
+                            </td>
+                            <td class="player-name">{{ entry.title }}</td>
+                            <td>
+                                {% if entry.is_top %}
+                                <span class="score-status-pill is-top">Highest Score</span>
+                                {% elif entry.played %}
+                                <span class="score-status-pill is-played">Personal Best</span>
+                                {% else %}
+                                <span class="score-status-pill is-unplayed">Not Played</span>
+                                {% endif %}
+                            </td>
+                            <td class="score-value text-right">{{ entry.score }}</td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+
+            <p class="device-scores-footer">
+                Just One More. Just Won More.
+            </p>
+        </div>
+    </div>
+</section>
+{% endblock %}

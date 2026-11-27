@@ -1,0 +1,33 @@
+{% extends "base.html" %}
+
+{% block title %}{{ game.title }} — Coming Soon | JUST ONE MORE{% endblock %}
+
+{% block content %}
+<section class="coming-soon-section">
+    <div class="container">
+        <div class="cabinet-screen accent-{{ game.accent }}">
+            <div class="screen-header">
+                <span class="game-tag">{{ game.tag }}</span>
+                <span class="cabinet-status">
+                    <span class="status-dot"></span> CABINET STANDBY
+                </span>
+            </div>
+
+            <div class="coming-soon-icon" aria-hidden="true">{{ game.icon }}</div>
+            <h1 class="coming-soon-title">{{ game.title }}</h1>
+            <p class="coming-soon-badge">COMING SOON</p>
+            <p class="coming-soon-copy">
+                {{ game.description }}
+                <br>
+                The arcade cabinet is wired and ready&mdash;full Python gameplay unlocks in the upcoming stages!
+            </p>
+
+            <div class="coming-soon-actions">
+                <a href="{{ url_for('index') }}" class="btn btn-primary">
+                    &larr; Back to Arcade
+                </a>
+            </div>
+        </div>
+    </div>
+</section>
+{% endblock %}
