@@ -7,7 +7,15 @@
 
 const DEVICE_SCORES_STORAGE_KEY = "just_one_more_device_scores";
 const GAME_STATE_STORAGE_PREFIX = "just_one_more_game_state_";
+const GAME_DISPLAY_TITLES = {
+    "number-guessing": "Guess the Number",
+    snake: "Snake Trail",
+};
 let scoreboardSyncVersion = 0;
+
+function getGameDisplayTitle(game) {
+    return GAME_DISPLAY_TITLES[game.slug] || game.title;
+}
 
 function readDeviceScores() {
     try {
@@ -61,7 +69,7 @@ function renderDeviceScoreboard(summary) {
             topCalloutEl.classList.add("has-top-score");
 
             const badge = document.createElement("strong");
-            badge.textContent = `Highest Score: ${summary.top_game.title}`;
+            badge.textContent = `Highest Score: ${getGameDisplayTitle(summary.top_game)}`;
             topCopyEl.appendChild(badge);
             topCopyEl.appendChild(
                 document.createTextNode(` — ${summary.top_game.score} pts (#1 Across All Games)`)
@@ -95,7 +103,7 @@ function renderDeviceScoreboard(summary) {
 
         const titleCell = document.createElement("td");
         titleCell.className = "player-name";
-        titleCell.textContent = entry.title;
+        titleCell.textContent = getGameDisplayTitle(entry);
 
         const statusCell = document.createElement("td");
         const statusPill = document.createElement("span");

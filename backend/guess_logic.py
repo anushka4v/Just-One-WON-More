@@ -1,5 +1,3 @@
-"""Simple pure-Python Number Guessing game logic."""
-
 import random
 
 MIN_NUM = 1

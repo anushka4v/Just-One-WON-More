@@ -1,5 +1,3 @@
-"""Simple pure-Python Rock Paper Scissors game logic."""
-
 import random
 
 CHOICES = ("rock", "paper", "scissors")

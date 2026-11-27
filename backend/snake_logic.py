@@ -1,5 +1,3 @@
-"""Simple pure-Python Snake game logic."""
-
 import random
 
 GRID_SIZE = 10

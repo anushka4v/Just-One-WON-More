@@ -40,7 +40,8 @@
             <article class="game-card accent-{{ game.accent }}" data-game-card>
                 <div class="game-card-main">
                     <span class="game-tag">{{ game.tag }}</span>
-                    <h3 class="game-title">{{ game.title }}</h3>
+                    {% set display_title = {"number-guessing": "Guess the Number", "snake": "Snake Trail"}.get(game.slug, game.title) %}
+                    <h3 class="game-title">{{ display_title }}</h3>
                     <p class="game-description">{{ game.description }}</p>
                 </div>
                 <div class="game-card-side">

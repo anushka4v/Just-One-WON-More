@@ -40,7 +40,7 @@ ARCADE_GAMES = [
     },
     {
         "slug": "number-guessing",
-        "title": "Number Guessing Game",
+        "title": "Guess the Number",
         "tag": "LOGIC • BINARY HUNT",
         "accent": "gold",
         "icon": "#?",
@@ -48,7 +48,7 @@ ARCADE_GAMES = [
     },
     {
         "slug": "snake",
-        "title": "Snake Game",
+        "title": "Snake Trail",
         "tag": "ARCADE • ENDLESS LOOP",
         "accent": "cyan",
         "icon": "🐍",

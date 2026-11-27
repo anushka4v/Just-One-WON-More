@@ -1,5 +1,3 @@
-"""Simple pure-Python Memory Match game logic."""
-
 import random
 
 SYMBOLS = ("🚀", "🎮", "⚡", "🏆", "🎯", "💎")

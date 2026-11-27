@@ -1,5 +1,3 @@
-"""Simple pure-Python Tic Tac Toe game logic."""
-
 import random
 
 WIN_LINES = (

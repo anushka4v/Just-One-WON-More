@@ -16,8 +16,8 @@ import re
 ARCADE_GAME_CATALOG = (
     ("tic-tac-toe", "Tic Tac Toe"),
     ("rock-paper-scissors", "Rock Paper Scissors"),
-    ("number-guessing", "Number Guessing Game"),
-    ("snake", "Snake Game"),
+    ("number-guessing", "Guess the Number"),
+    ("snake", "Snake Trail"),
     ("memory-match", "Memory Match"),
 )
 
