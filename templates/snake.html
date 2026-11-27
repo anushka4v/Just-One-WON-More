@@ -5,7 +5,7 @@
 {% block content %}
 <section class="snake-section">
     <div class="container">
-        <div class="snake-cabinet">
+        <div class="snake-cabinet" data-game-state="{{ state | tojson | forceescape }}">
             <div class="rps-topbar">
                 <div>
                     <span class="section-eyebrow">ARCADE &bull; HOUSE PAR 50 PTS</span>
@@ -111,19 +111,4 @@
         </div>
     </div>
 </section>
-{% endblock %}
-
-{% block scripts %}
-<script>
-{% if state.status == "playing" %}
-document.addEventListener("keydown", function (e) {
-    var keys = { ArrowUp: "UP", ArrowDown: "DOWN", ArrowLeft: "LEFT", ArrowRight: "RIGHT", w: "UP", s: "DOWN", a: "LEFT", d: "RIGHT" };
-    var dir = keys[e.key.length === 1 ? e.key.toLowerCase() : e.key];
-    if (dir) { e.preventDefault(); document.querySelector('#snakeControlForm button[value="' + dir + '"]').click(); }
-});
-{% endif %}
-{% if state.best_score > 0 %}
-window.saveDeviceGameScore('snake', {{ state.best_score }});
-{% endif %}
-</script>
 {% endblock %}

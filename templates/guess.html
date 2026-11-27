@@ -5,7 +5,7 @@
 {% block content %}
 <section class="guess-section">
     <div class="container">
-        <div class="guess-cabinet">
+        <div class="guess-cabinet" data-game-state="{{ state | tojson | forceescape }}">
             <div class="rps-topbar">
                 <div>
                     <span class="section-eyebrow">LOGIC &bull; 7 ATTEMPTS</span>
@@ -121,12 +121,4 @@
         </div>
     </div>
 </section>
-{% endblock %}
-
-{% block scripts %}
-<script>
-    if ({{ state.best_score }} > 0) {
-        window.saveDeviceGameScore('number-guessing', {{ state.best_score }});
-    }
-</script>
 {% endblock %}

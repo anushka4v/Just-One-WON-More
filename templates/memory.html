@@ -5,7 +5,7 @@
 {% block content %}
 <section class="memory-section">
     <div class="container">
-        <div class="memory-cabinet">
+        <div class="memory-cabinet" data-game-state="{{ state | tojson | forceescape }}">
             <div class="rps-topbar">
                 <div>
                     <span class="section-eyebrow">MEMORY &bull; HOUSE PAR 70 PTS</span>
@@ -115,35 +115,7 @@
                 </div>
             </form>
 
-            {% if state.status == "mismatch" %}
-            <form id="clearMismatchForm" method="POST" style="display: none;">
-                <input type="hidden" name="action" value="clear_mismatch">
-            </form>
-            {% endif %}
         </div>
     </div>
 </section>
-{% endblock %}
-
-{% block scripts %}
-<script>
-    if ({{ state.best_score }} > 0) {
-        window.saveDeviceGameScore('memory-match', {{ state.best_score }});
-    }
-</script>
-
-{% if state.status == "mismatch" %}
-<script>
-    var clearMismatchForm = document.getElementById("clearMismatchForm");
-    var memoryCardForm = document.getElementById("memoryCardForm");
-
-    var mismatchTimer = setTimeout(function () {
-        clearMismatchForm.submit();
-    }, 800);
-
-    memoryCardForm.addEventListener("submit", function () {
-        clearTimeout(mismatchTimer);
-    });
-</script>
-{% endif %}
 {% endblock %}

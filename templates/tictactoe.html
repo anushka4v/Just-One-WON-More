@@ -6,7 +6,7 @@
 {% set house_mark = "O" if state.player_mark == "X" else "X" %}
 <section class="ttt-section">
     <div class="container">
-        <div class="ttt-cabinet">
+        <div class="ttt-cabinet" data-game-state="{{ state | tojson | forceescape }}">
             <div class="rps-topbar">
                 <div>
                     <span class="section-eyebrow">STRATEGY &bull; HOUSE DUEL</span>
@@ -144,41 +144,4 @@
         </div>
     </div>
 </section>
-{% endblock %}
-
-{% block scripts %}
-<script>
-    if ({{ state.wins }} > 0) {
-        window.saveDeviceGameScore('tic-tac-toe', {{ state.wins }});
-    }
-
-    (() => {
-        const boardEl = document.querySelector(".ttt-board");
-        const bannerEl = document.getElementById("ttt-status-banner");
-        const houseCell = boardEl ? boardEl.dataset.houseCell : "";
-        if (!boardEl || !bannerEl || houseCell === "") return;
-
-        const finalBannerClass = bannerEl.className;
-        const finalBannerHTML = bannerEl.innerHTML;
-
-        const openCells = [];
-        boardEl.querySelectorAll(".ttt-cell").forEach((cell) => {
-            if (!cell.disabled) {
-                cell.disabled = true;
-                openCells.push(cell);
-            }
-        });
-
-        bannerEl.className = "rps-result-banner is-thinking";
-        bannerEl.innerHTML = '<p class="rps-outcome-heading">The House is making its move</p>';
-
-        window.setTimeout(() => {
-            bannerEl.className = finalBannerClass;
-            bannerEl.innerHTML = finalBannerHTML;
-            openCells.forEach((cell) => {
-                cell.disabled = false;
-            });
-        }, 450);
-    })();
-</script>
 {% endblock %}

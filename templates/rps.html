@@ -6,7 +6,7 @@
 {% set choice_emojis = {"rock": "✊", "paper": "✋", "scissors": "✌️"} %}
 <section class="rps-section">
     <div class="container">
-        <div class="rps-cabinet">
+        <div class="rps-cabinet" data-game-state="{{ {'wins': stats.wins, 'losses': stats.losses, 'ties': stats.ties, 'streak': stats.streak, 'best_streak': stats.best_streak, 'player_choice': state.player_choice, 'house_choice': state.house_choice, 'outcome': state.outcome} | tojson | forceescape }}">
             <div class="rps-topbar">
                 <div>
                     <span class="section-eyebrow">REFLEX &bull; HOUSE DUEL</span>
@@ -76,12 +76,6 @@
                 </div>
             </div>
 
-            {% if state.player_choice %}
-            <form id="clearRpsRoundForm" method="POST" class="rps-clear-form">
-                <input type="hidden" name="action" value="clear_round">
-            </form>
-            {% endif %}
-
             <form method="POST" class="rps-form">
                 <div class="rps-choices">
                     <button type="submit" name="choice" value="rock" class="btn rps-choice-btn">
@@ -107,22 +101,4 @@
         </div>
     </div>
 </section>
-{% endblock %}
-
-{% block scripts %}
-<script>
-    var clearForm = document.getElementById("clearRpsRoundForm");
-    var clearTimer = null;
-    if (clearForm) {
-        clearTimer = window.setTimeout(function () { clearForm.submit(); }, 1400);
-    }
-    document.querySelector(".rps-form").addEventListener("submit", function () {
-        window.clearTimeout(clearTimer);
-    });
-</script>
-<script>
-    if ({{ stats.best_streak }} > 0) {
-        window.saveDeviceGameScore('rock-paper-scissors', {{ stats.best_streak }});
-    }
-</script>
 {% endblock %}
